@@ -19,8 +19,9 @@ async function tx(mode, fn) {
 const put = s => tx('readwrite', o => o.put(s));
 const guard = p => p.catch(() => toast('Die Änderung konnte nicht gespeichert werden.', null, true));
 
-async function addSound(name, mp3, dur) {
+async function addSound(name, mp3, dur, credit) {
   const s = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 8), name: name.slice(0, 40), mp3, dur, fav: false, color: COLORS[sounds.length % COLORS.length][1], pos: sounds.reduce((m, x) => Math.max(m, x.pos), 0) + 1 };
+  if (credit) s.credit = credit;
   await put(s); sounds.push(s); render(); toast(`„${s.name}“ ist auf dem Soundboard.`);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
@@ -229,13 +230,24 @@ function openEdit(s) {
     const i = el('input'); i.type = 'radio'; i.name = 'farbe'; i.setAttribute('aria-label', n); i.checked = c === s.color; i.style.setProperty('--h', h);
     i.onchange = () => { s.color = c; guard(put(s)); buzz(8); render(); }; return i;
   }));
-  sheet.open(); $('dlgX').focus();
+  drawCredit(s.credit); sheet.open(); $('dlgX').focus();
+}
+function drawCredit(c) {
+  $('pCred').hidden = !c; if (!c) return;
+  const a = el('a', '', `„${c.t}“`); if (c.src) { a.href = c.src; a.target = '_blank'; a.rel = 'noopener'; }
+  $('pCred').replaceChildren('Quelle: ', a, ` von ${c.by}, ${c.lic}.` + (c.must ? ' Nenne den Urheber, wenn du den Ton weitergibst.' : ''));
+}
+/* Quellenangabe aus fremden Dateien nur in bekannter Form übernehmen */
+function readCredit(c) {
+  if (!c || typeof c !== 'object') return undefined; const t = (k, n) => typeof c[k] === 'string' ? c[k].slice(0, n) : '', u = k => /^https:\/\//.test(t(k, 500)) ? t(k, 500) : '';
+  return { t: t('t', 120), by: t('by', 120), lic: t('lic', 40), url: u('url'), src: u('src'), must: c.must === true };
 }
 function keepName() { const n = $('pName').value.trim(); if (cur && n && n !== cur.name) { cur.name = n; guard(put(cur)); render(); } }
 $('pName').onchange = keepName;
-$('dlg').onclose = () => { keepName(); cur = null; };
+// Das Ereignis kommt verzögert: Ist das Blatt schon wieder offen, gehört cur bereits zum nächsten Ton
+$('dlg').onclose = () => { if ($('dlg').open) return; keepName(); cur = null; };
 $('cut').onclick = () => { keepName(); const s = cur; closeSheet(); haltAll(); setSorting(false); editSound(s); };
-$('pShare').onclick = () => { keepName(); shareFile(mp3File(cur.name, cur.mp3), cur.name); };
+$('pShare').onclick = () => { keepName(); shareFile(mp3File(cur.name, cur.mp3), cur.name, creditText(cur.credit)); };
 $('pSave').onclick = () => { keepName(); download(mp3File(cur.name, cur.mp3)); const n = cur.name; closeSheet(); toast(`„${n}.mp3“ wurde gespeichert.`); };
 $('del').onclick = () => { const s = cur; closeSheet(); setTimeout(() => remove(s), calm() ? 0 : 180); };
 
@@ -267,7 +279,7 @@ const OPEN = -150;
 function row(s) {
   const li = el('li'), acts = el('div', 'acts'), f = el('div', 'front'), sh = el('button'), del = el('button', 'del'), b = el('button', 'open1'), grip = el('button', 'ic grip');
   li.dataset.id = s.id; li.style.setProperty('--h', hue(s));
-  sh.append(icon('share'), 'Teilen'); sh.setAttribute('aria-label', `„${s.name}“ teilen`); sh.onclick = () => shareFile(mp3File(s.name, s.mp3), s.name);
+  sh.append(icon('share'), 'Teilen'); sh.setAttribute('aria-label', `„${s.name}“ teilen`); sh.onclick = () => shareFile(mp3File(s.name, s.mp3), s.name, creditText(s.credit));
   del.append(icon('trash'), 'Löschen'); del.setAttribute('aria-label', `„${s.name}“ löschen`); del.onclick = () => remove(s);
   acts.append(sh, del); acts.style.visibility = 'hidden';
   b.append(el('i'), el('span', '', s.name)); b.setAttribute('aria-label', `„${s.name}“ bearbeiten`);
@@ -337,7 +349,7 @@ function parseBoard(text) {
   return j.toene.map(t => {
       if (!/^[\w-]{1,40}$/.test(t.id) || typeof t.name !== 'string') throw 0;
       const mp3 = Uint8Array.from(atob(t.mp3), c => c.charCodeAt(0)).buffer; if (!mp3.byteLength) throw 0;
-      return { id: t.id, name: t.name.slice(0, 40) || 'Ton', mp3, dur: +t.dur > 0 ? +t.dur : undefined, fav: t.fav === true, color: COLORS.some(c => c[1] === t.color) ? t.color : COLORS[0][1], pos: +t.pos || 0 };
+      return { id: t.id, name: t.name.slice(0, 40) || 'Ton', mp3, dur: +t.dur > 0 ? +t.dur : undefined, fav: t.fav === true, credit: readCredit(t.credit), color: COLORS.some(c => c[1] === t.color) ? t.color : COLORS[0][1], pos: +t.pos || 0 };
     });
 }
 async function restore(file) {

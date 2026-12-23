@@ -13,7 +13,7 @@ $('rSys').hidden = $('rSysInfo').hidden = !canSys; $('rPhone').hidden = !phone;
 function openRec() { closeFan(); haltAll(); stop(); rSay(); recPart(false); recSheet.open(); $('rMic').focus(); }
 $('fanRec').onclick = openRec;
 $('dlgRX').onclick = $('rCancel').onclick = () => recSheet.close();
-$('dlgR').onclose = () => dropRec();
+$('dlgR').onclose = () => { if (!$('dlgR').open) dropRec(); };
 
 /* alles anhalten und freigeben, die Aufnahme wird verworfen */
 function dropRec() { ++recNo; const r = rec; rec = null; if (r) { r.off = true; freeRec(r); } session(); }

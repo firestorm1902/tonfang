@@ -124,7 +124,7 @@ li.lift{z-index:2}li.lift .front{box-shadow:var(--sh2)}
 #fanBg{position:fixed;inset:0;z-index:5;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity var(--dur-base)}
 #fan{position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:calc(var(--foot) + 14px);display:grid;gap:10px;width:min(300px,calc(100vw - 32px));pointer-events:none}
 #fan button{display:flex;align-items:center;gap:10px;min-height:56px;background:var(--over);border-radius:28px;padding:0 20px;box-shadow:var(--sh2);opacity:0;transform:translateY(70px) scale(.6);transition:transform .32s var(--ease-spring),opacity var(--dur-fast)}
-#fan button:nth-child(2){transition-delay:35ms}#fan button:first-child{transition-delay:70ms}
+#fan button:nth-child(3){transition-delay:25ms}#fan button:nth-child(2){transition-delay:50ms}#fan button:first-child{transition-delay:75ms}
 .fan #fan{pointer-events:auto}.fan #fan button{opacity:1;transform:none}.fan #fan button:active{transform:scale(.96)}.fan #fanBg{opacity:1;pointer-events:auto}
 #now{position:fixed;z-index:4;left:50%;bottom:calc(var(--foot) + 8px);width:min(420px,calc(100vw - 24px));translate:-50% 0;display:flex;align-items:center;gap:2px;padding:6px 6px 6px 18px;border-radius:29px;overflow:hidden;background:var(--ink);color:var(--bg);box-shadow:var(--sh2);transform:translateY(90px);opacity:0;transition:transform .35s var(--ease-out),opacity var(--dur-base)}
 #now.show{transform:none;opacity:1}#now .ic{color:inherit}
@@ -147,6 +147,12 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.9rem;color:va
 .part{display:grid;gap:12px}#lMsg,#rMsg{color:var(--red);font-weight:600}#lMsg:empty,#rMsg:empty{display:none}
 .recl{display:flex;align-items:center;gap:10px;font-weight:600}.recl i{width:12px;height:12px;border-radius:50%;background:var(--red);animation:blink 1.2s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}#rTime{text-align:center;font-size:1.4rem;font-weight:600;font-variant-numeric:tabular-nums}#lNames{overflow-wrap:anywhere}
 h3{font-size:1rem;margin:4px 0 0}#linkList{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}#linkList li{display:grid;gap:8px;background:var(--card)}#linkList .row button{font-size:.9rem;padding:8px}
+.fq{align-items:stretch}.fq button{flex:none}
+.tips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}.tips button{flex:none;min-height:44px;border-radius:22px;font-size:.9rem;font-weight:500}
+#fMsg.err{color:var(--red);font-weight:600}#fMsg:empty{display:none}
+#fRes{list-style:none;margin:0;padding:0;display:grid;gap:4px}#fRes li{display:flex;align-items:center;gap:8px;min-height:60px;min-width:0}#fRes .sk{flex:1}
+.ft{flex:1;min-width:0;line-height:1.3}.ft b,.ft small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ft b{font-weight:600}#fRes .pillbtn{padding:0 16px;font-size:.9rem;flex:none}
+#pCred{overflow-wrap:anywhere}#pCred a{color:inherit}
 /* Schalter */
 .sw{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;cursor:pointer}
 .sw input{position:absolute;opacity:0}.sw>i{flex:none;width:54px;height:32px;border-radius:16px;background:var(--line);padding:3px;transition:background-color var(--dur-base)}

@@ -3,7 +3,7 @@
 const RATE = 44100, MAX_MB = 300;
 // lamejs setzt 1105 leere Abtastwerte an den Anfang, die werden beim Lesen eigener MP3s abgeschnitten
 const LEAD = 1105;
-let buf = null, peaks = [], ctx = null, src = null, gain = null, worker = null, loadNo = 0, head = null, editing = null, wasA = 0, wasB = 0;
+let buf = null, peaks = [], ctx = null, src = null, gain = null, worker = null, loadNo = 0, head = null, editing = null, wasA = 0, wasB = 0, credit = null;
 
 const say = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; if (err) { toast(t, null, true); shake($('msg')); } };
 const fmt = (s, total) => {
@@ -19,20 +19,20 @@ const audio = () => { session(); return ctx = ctx || new (window.AudioContext ||
 const decode = data => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, RATE).decodeAudioData(data);
 
 function resetNew() {
-  ++loadNo; stop(); cancelEncode(); buf = null; editing = null; say('');
+  ++loadNo; stop(); cancelEncode(); buf = null; editing = null; credit = null; say('');
   for (const id of ['edit', 'skel', 'outRow', 'addCopy']) $(id).hidden = true;
   $('pick').hidden = false; $('add').setAttribute('aria-disabled', 'true'); label('Aufs Soundboard');
 }
 const label = t => { $('add').querySelector('.lbl').textContent = t; };
 
-async function load(file) {
+async function load(file, from) {
   resetNew(); showView('new'); const no = loadNo;
   if (file.size > MAX_MB * 1048576) return say(`Die Datei ist zu groß (höchstens ${MAX_MB} MB).`, true);
   $('skel').hidden = false;
   let d;
   try { d = await decode(await file.arrayBuffer()); }
   catch (e) { if (no === loadNo) { $('skel').hidden = true; say('In dieser Datei wurde kein lesbarer Ton gefunden. Probiere MP4, M4A oder WAV.', true); } return; }
-  if (no === loadNo) ready(d, file.name.replace(/\.[^.]+$/, '') || 'Ton');
+  if (no === loadNo) { credit = from || null; ready(d, file.name.replace(/\.[^.]+$/, '') || 'Ton'); }
 }
 async function editSound(s) {
   resetNew(); editing = s; $('pick').hidden = true; showView('new'); $('skel').hidden = false; const no = loadNo;
@@ -102,7 +102,7 @@ function encode() {
     const from = Math.floor(+$('a').value * RATE), to = Math.min(buf.length, Math.ceil(+$('b').value * RATE)), ch = [];
     for (let i = 0; i < Math.min(2, buf.numberOfChannels); i++) ch.push(buf.getChannelData(i).slice(from, to));
     const dur = ch[0].length / RATE;
-    busy(true); worker = new Worker('encoder.js?v=2.3.0');
+    busy(true); worker = new Worker('encoder.js?v=2.4.0');
     worker.onerror = () => { cancelEncode(); no(new Error('encoder')); };
     worker.onmessage = e => {
       if (e.data.progress !== undefined) { $('add').querySelector('.fill').style.transform = `scaleX(${e.data.progress})`; return; }
@@ -114,10 +114,12 @@ function encode() {
 function download(f) {
   const a = el('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-async function shareFile(f, text) {
+/* Quellenangabe für Töne, deren Urheber genannt werden muss */
+const creditText = c => c && c.must ? `„${c.t}“ von ${c.by}, ${c.lic}${c.url ? ' (' + c.url + ')' : ''}, bearbeitet. Quelle: ${c.src}` : '';
+async function shareFile(f, text, note) {
   let can = false; try { can = navigator.canShare({ files: [f] }); } catch (e) {}
   if (!can) { download(f); return toast('Teilen geht in diesem Browser nicht. Die Datei wurde stattdessen gespeichert.'); }
-  try { await navigator.share({ files: [f], title: text }); }
+  try { await navigator.share(note ? { files: [f], title: text, text: note } : { files: [f], title: text }); }
   catch (e) { if (e.name !== 'AbortError') { download(f); toast('Teilen hat nicht geklappt. Die Datei wurde stattdessen gespeichert.', null, true); } }
 }
 
@@ -133,9 +135,9 @@ async function run(mode, btn) {
     const r = same ? { mp3: new Blob([target.mp3]), dur: target.dur } : await encode();
     if (no !== loadNo) return;
     if (mode === 'save') { download(mp3File(name, r.mp3)); toast(`„${cleanName(name)}.mp3“ wurde gespeichert.`); }
-    if (mode === 'share') { btn.dataset.s = ''; return await shareFile(mp3File(name, r.mp3), name); }
-    if (mode === 'board') { const data = await r.mp3.arrayBuffer(); if (target) await changeSound(target, name, data, r.dur); else await addSound(name, data, r.dur); }
-    if (mode === 'copy') await addSound(name === target.name ? (name + ' (Kopie)').slice(0, 40) : name, await r.mp3.arrayBuffer(), r.dur);
+    if (mode === 'share') { btn.dataset.s = ''; return await shareFile(mp3File(name, r.mp3), name, creditText((target && target.credit) || credit)); }
+    if (mode === 'board') { const data = await r.mp3.arrayBuffer(); if (target) await changeSound(target, name, data, r.dur); else await addSound(name, data, r.dur, credit); }
+    if (mode === 'copy') await addSound(name === target.name ? (name + ' (Kopie)').slice(0, 40) : name, await r.mp3.arrayBuffer(), r.dur, target.credit);
     btn.dataset.s = 'done'; buzz(15); await wait(calm() ? 200 : 650);
     if ((mode === 'board' || mode === 'copy') && no === loadNo) showView('board');
   } catch (e) { say(mode === 'save' || mode === 'share' ? 'Die MP3 konnte nicht erstellt werden. Bitte nochmal versuchen.' : 'Der Ton konnte nicht gespeichert werden. Vielleicht ist der Speicher voll.', true); }
