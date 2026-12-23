@@ -153,6 +153,50 @@ function toast(text, undo) {
   toastT = setTimeout(() => { t.hidden = true; }, undo ? 7000 : 3000);
 }
 
+// Sicherung: eine JSON-Datei mit allen Tönen (MP3 als Base64)
+const toB64 = b => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error);
+  r.readAsDataURL(new Blob([b]));
+});
+async function backupFile() {
+  const parts = ['{"app":"tonfang","version":1,"toene":['];
+  for (const [i, s] of sounds.entries()) {
+    const { mp3, ...meta } = s;
+    parts.push((i ? ',' : '') + JSON.stringify({ ...meta, mp3: await toB64(mp3) }));
+  }
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return new File([...parts, ']}'], `tonfang-sicherung-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`, { type: 'application/json' });
+}
+async function restore(file) {
+  let list;
+  try {
+    const j = JSON.parse(await file.text());
+    if (j.app !== 'tonfang' || !Array.isArray(j.toene)) throw 0;
+    list = j.toene.map(t => {
+      if (!/^[\w-]{1,40}$/.test(t.id) || typeof t.name !== 'string') throw 0;
+      const mp3 = Uint8Array.from(atob(t.mp3), c => c.charCodeAt(0)).buffer;
+      if (!mp3.byteLength) throw 0;
+      return { id: t.id, name: t.name.slice(0, 40) || 'Ton', mp3, fav: t.fav === true, color: COLORS.some(c => c[1] === t.color) ? t.color : COLORS[0][1], pos: +t.pos || 0 };
+    });
+  } catch (e) { return toast('Das ist keine lesbare Tonfang-Sicherung.', null, true); }
+  const have = new Set(sounds.map(s => s.id)), fresh = list.filter(s => !have.has(s.id) && have.add(s.id)).sort((a, b) => a.pos - b.pos);
+  const top = sounds.reduce((m, x) => Math.max(m, x.pos), 0);
+  fresh.forEach((s, i) => { s.pos = top + i + 1; });
+  try { if (fresh.length) await tx('readwrite', o => { fresh.forEach(s => o.put(s)); }); }
+  catch (e) { return toast('Die Töne konnten nicht gespeichert werden. Vielleicht ist der Speicher voll.', null, true); }
+  sounds.push(...fresh); render();
+  const old = list.length - fresh.length, n = x => x === 1 ? '1 Ton' : x + ' Töne';
+  toast(fresh.length ? `${n(fresh.length)} eingespielt${old ? `, ${old} schon vorhanden` : ''}.` : 'Alle Töne aus der Sicherung sind schon da.');
+}
+$('bakSave').onclick = async () => {
+  if (!sounds.length) return toast('Es gibt noch keine Töne zum Sichern.');
+  try { download(await backupFile()); say(''); toast('Sicherung wurde erstellt.'); }
+  catch (e) { toast('Die Sicherung konnte nicht erstellt werden.', null, true); }
+};
+$('bakLoad').onclick = () => $('bakFile').click();
+$('bakFile').onchange = e => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ''; };
+
 $('tabBoard').onclick = () => showView('board');
 $('tabNew').onclick = $('first').onclick = () => { haltAll(); showView('new'); };
 $('stopAll').onclick = haltAll;

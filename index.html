@@ -82,6 +82,11 @@ footer{font-size:.85rem;color:var(--mut)}
 <div class="row" id="tools"><button id="stopAll">Alle stoppen</button><button id="editMode" aria-pressed="false">Bearbeiten</button></div>
 <p class="mut" id="hint" hidden>Tippe auf eine Taste, um sie zu ändern.</p>
 <ul id="pads"></ul>
+<details class="card"><summary>Sicherung und anderes Handy</summary>
+<p class="mut" style="margin:8px 0 12px">Speichere dein Soundboard als Datei. Auf einem anderen Handy öffnest du Tonfang und spielst die Datei dort ein.</p>
+<div class="row"><button id="bakSave">Sicherung speichern</button><button id="bakLoad">Einspielen</button></div>
+</details>
+<input type="file" id="bakFile" accept=".json,application/json" hidden>
 </section>
 
 <section class="view" id="new">
@@ -110,7 +115,7 @@ footer{font-size:.85rem;color:var(--mut)}
 <li>Anfang und Ende einstellen, dann „Aufs Soundboard“ oder „MP3 speichern“.</li>
 </ol></details>
 </section>
-<footer>Nutze nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 1.2.0</footer>
+<footer>Nutze nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 1.3.0</footer>
 </main>
 <dialog id="dlg" aria-labelledby="dlgT"><form method="dialog">
 <h2 id="dlgT">Taste bearbeiten</h2>
@@ -121,7 +126,7 @@ footer{font-size:.85rem;color:var(--mut)}
 <button class="main" value="ok">Fertig</button>
 </form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
-<script src="app.js?v=1.2.0"></script>
-<script src="board.js?v=1.2.0"></script>
+<script src="app.js?v=1.3.0"></script>
+<script src="board.js?v=1.3.0"></script>
 </body>
 </html>

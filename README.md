@@ -6,6 +6,7 @@ Web-App, die den Ton aus einem Video oder einer Audiodatei als MP3 speichert. Di
 - Anfang und Ende wählen, Ausschnitt anhören
 - MP3 mit 128, 192 oder 320 kbit/s
 - Soundboard: Töne auf farbige Tasten legen, umbenennen, sortieren, löschen (gespeichert im Browser des Geräts)
+- Sicherung: Soundboard als Datei speichern und auf einem anderen Gerät einspielen
 - Installierbar, funktioniert danach offline
 - Android: Videos über „Teilen“ direkt an die App schicken
 
