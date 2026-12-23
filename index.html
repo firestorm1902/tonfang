@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tonfang</title>
+<meta name="description" content="Ton aus Videos als MP3 speichern, direkt auf dem Gerät.">
+<meta name="theme-color" content="#14313a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef3f2;--card:#fff;--ink:#14313a;--mut:#54707a;--line:#cbd8d8;--acc:#c8401f;--on:#fff;--wave:#9db4b7}
+@media(prefers-color-scheme:dark){:root{--bg:#0e2229;--card:#17323b;--ink:#eaf3f2;--mut:#a3bcc1;--line:#2d4c56;--acc:#ff8a65;--on:#27100a;--wave:#4b6d77}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 16px 48px;display:grid;gap:16px}
+h1{font-size:2rem;line-height:1.1;margin:0;letter-spacing:-.02em}
+p{margin:0}.mut{color:var(--mut)}
+.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:16px;min-width:0}
+.pick{display:grid;place-items:center;text-align:center;gap:4px;min-height:150px;border:2px dashed var(--line);border-radius:16px;padding:20px;cursor:pointer;background:var(--card)}
+.pick.over,.pick:hover{border-color:var(--acc)}
+.pick b{font-size:1.1rem}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#file:focus-visible+.pick,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+canvas{width:100%;height:96px;display:block}
+label.f{display:grid;gap:4px;font-size:.9rem;color:var(--mut);min-width:0}
+input[type=text],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:46px}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+.lbl{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+button{font:600 1rem system-ui,sans-serif;min-height:50px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 16px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px}.row>*{flex:1}
+progress{width:100%;accent-color:var(--acc)}
+#msg:empty{display:none}
+#msg.err{color:var(--acc);font-weight:600}
+ol{margin:8px 0 0;padding-left:1.3em}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+footer{font-size:.85rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Tonfang</h1><p class="mut">Video rein, MP3 raus. Alles bleibt auf deinem Gerät.</p></header>
+
+<div>
+<input type="file" id="file" accept="video/*,audio/*">
+<label class="pick" for="file" id="pick"><b>Video oder Audio auswählen</b><span class="mut">zum Beispiel ein aus Snapchat gespeichertes Video</span></label>
+</div>
+<p id="msg" role="status"></p>
+
+<section class="card" id="edit" hidden>
+<canvas id="wave" role="img" aria-label="Lautstärkeverlauf mit gewähltem Ausschnitt"></canvas>
+<label class="f"><span class="lbl"><span>Anfang</span><output id="aOut"></output></span><input type="range" id="a" min="0" step="0.05"></label>
+<label class="f"><span class="lbl"><span>Ende</span><output id="bOut"></output></span><input type="range" id="b" min="0" step="0.05"></label>
+<button id="play">Ausschnitt anhören</button>
+<label class="f">Dateiname<input type="text" id="name" maxlength="80" autocomplete="off"></label>
+<label class="f">Qualität<select id="kbps"><option value="128">128 kbit/s (klein)</option><option value="192" selected>192 kbit/s (gut)</option><option value="320">320 kbit/s (beste)</option></select></label>
+<progress id="prog" max="1" value="0" aria-label="Fortschritt" hidden></progress>
+<div class="row"><button class="main" id="save">MP3 speichern</button><button id="share" hidden>Teilen</button></div>
+</section>
+
+<details class="card"><summary>So kommt der Ton hierher</summary>
+<ol>
+<li>Speichere dein Video in Snapchat auf dem Handy.</li>
+<li>Wähle es hier aus. Ist Tonfang auf Android installiert, kannst du es auch über „Teilen“ an Tonfang schicken.</li>
+<li>Anfang und Ende einstellen, dann „MP3 speichern“.</li>
+</ol></details>
+<footer>Nutze nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 1.0.0</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
