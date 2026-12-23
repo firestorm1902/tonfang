@@ -184,6 +184,12 @@ addEventListener('keydown', e => {
 });
 
 /* Blatt von unten: hängt am Finger, federt zurück, Hintergrund weicht nach hinten */
+/* Bildschirmtastatur: Höhe als --kb bereitstellen, damit Fenster darüber bleiben */
+let kbH = 0;
+if (window.visualViewport) {
+  const vv = visualViewport, f = () => { const k = vv.scale > 1.05 ? 0 : Math.round(innerHeight - vv.height - vv.offsetTop); kbH = k > 80 ? k : 0; document.documentElement.style.setProperty('--kb', kbH + 'px'); };
+  vv.addEventListener('resize', f); vv.addEventListener('scroll', f);
+}
 function makeSheet(d, g, name) {
   let h = 1;
   const s = new Spring(0, y => {
@@ -191,7 +197,7 @@ function makeSheet(d, g, name) {
     d.style.transform = y ? `translateY(${y}px)` : 'none'; d.style.setProperty('--bd', k * 0.5);
     $('app').style.transform = k && !calm() ? `scale(${1 - k * 0.05})` : ''; $('app').style.opacity = 1 - k * 0.15;
   });
-  const shut = v => s.to(h, { v, done: () => d.close() });
+  const shut = v => { h = Math.max(h, d.offsetHeight + kbH + 20); s.to(h, { v, done: () => d.close() }); };
   const close = () => closeLayer(name);
   d.oncancel = e => { e.preventDefault(); close(); };
   d.onclick = e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) close(); };

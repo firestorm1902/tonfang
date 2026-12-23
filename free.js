@@ -13,6 +13,8 @@ const safeUrl = (u, host) => { try { const x = new URL(u); return x.protocol ===
 
 function openFree() { closeFan(); haltAll(); stop(); freeSheet.open(); $('fQ').focus({ preventScroll: true }); }
 $('fanFree').onclick = openFree;
+// aus der Suche im eigenen Soundboard heraus weitersuchen
+$('noneFree').onclick = () => { const w = $('q').value.trim(); closeLayer('search'); openFree(); $('fQ').value = w; search(); };
 $('dlgFX').onclick = () => freeSheet.close();
 $('dlgF').onclose = () => { if ($('dlgF').open) return; ++fNo; if (fCtl) fCtl.abort(); fStop(); };
 
@@ -42,7 +44,7 @@ function pick1(x, by) {
 async function search() {
   const q = $('fQ').value.trim(), by = $('fBy').checked; if (!q) { shake($('fQ')); return fSay('Gib ein, was du suchst, zum Beispiel „Applaus“.'); }
   const no = ++fNo; if (fCtl) fCtl.abort(); fCtl = new AbortController(); fStop(); $('fQ').blur();
-  $('fRes').replaceChildren(...[1, 2, 3].map(() => { const l = el('li'); l.append(el('i', 'sk')); return l; })); fSay('Suche läuft …');
+  $('fRes').replaceChildren(...[1, 2, 3].map(() => { const l = el('li'); l.append(el('i', 'sk')); return l; })); fSay('Suche läuft …'); $('fBody').scrollTop = 0;
   try {
     const sig = fCtl.signal, all = by ? (await Promise.all([ask(q, false, sig), ask(q, true, sig)])).flat() : await ask(q, false, sig);
     if (no !== fNo) return;

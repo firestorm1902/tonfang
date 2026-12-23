@@ -19,8 +19,10 @@ async function tx(mode, fn) {
 const put = s => tx('readwrite', o => o.put(s));
 const guard = p => p.catch(() => toast('Die Änderung konnte nicht gespeichert werden.', null, true));
 
+// die bisher am seltensten benutzte Farbe
+const freeColor = () => COLORS.map(c => [sounds.filter(s => s.color === c[1]).length, c[1]]).sort((a, b) => a[0] - b[0])[0][1];
 async function addSound(name, mp3, dur, credit) {
-  const s = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 8), name: name.slice(0, 40), mp3, dur, fav: false, color: COLORS[sounds.length % COLORS.length][1], pos: sounds.reduce((m, x) => Math.max(m, x.pos), 0) + 1 };
+  const s = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 8), name: name.slice(0, 40), mp3, dur, fav: false, color: freeColor(), pos: sounds.reduce((m, x) => Math.max(m, x.pos), 0) + 1 };
   if (credit) s.credit = credit;
   await put(s); sounds.push(s); render(); toast(`„${s.name}“ ist auf dem Soundboard.`);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -45,6 +47,7 @@ const HEART = 'M12 20C6 15.5 3.5 12.5 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5
 function cell(s) {
   const c = el('div', 'cell'), b = el('button', 'pad'), bot = el('span', 'nm', s.name), time = el('span', 'time'), h = el('button', 'ic heart');
   c.dataset.id = s.id; c.style.setProperty('--h', hue(s));
+  if (s.name.split(/[\s-]+/).some(w => w.length > 10)) bot.classList.add('lang');
   const low = el('span'); low.style.cssText = 'position:relative;display:block;width:100%'; low.append(time, bot);
   b.append(el('i', 'bar'), swapIcon('play', 'pause'), low);
   h.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><clipPath id="h"><path d="${HEART}"/></clipPath><g clip-path="url(#h)"><rect class="w" width="24" height="24"/></g><path d="${HEART}"/></svg>`;
@@ -64,7 +67,7 @@ function render() {
   $('boardSkel').hidden = true; $('empty').hidden = any; $('tools').hidden = view !== 'board' || !any || sorting;
   if (!any && sorting) setSorting(false);
   $('favBox').hidden = !favs.length || !!query || sorting; $('allBox').hidden = !any || sorting; $('listBox').hidden = !sorting;
-  $('none').hidden = hit.length > 0; $('tip').hidden = !hit.length;
+  $('none').hidden = hit.length > 0; $('noneFree').textContent = `„${$('q').value.trim()}“ in freien Sounds suchen`; $('tip').hidden = !hit.length;
   $('favs').replaceChildren(...favs.map(cell)); $('pads').replaceChildren(...hit.map(cell));
   if (sorting) $('list').replaceChildren(...sounds.map(row));
   odometer($('count'), hit.length); depth(); paint();

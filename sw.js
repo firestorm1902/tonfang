@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'tonfang-2.4.0';
+const CACHE = 'tonfang-2.4.1';
 const FILES = ['./', 'index.html', 'style.css', 'ui.js', 'app.js', 'board.js', 'link.js', 'record.js', 'free.js', 'encoder.js', 'lame.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {

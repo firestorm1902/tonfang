@@ -13,7 +13,7 @@
 (d=>{let t;try{t=localStorage.getItem('tonfang-design')}catch(e){}
 d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')})(document.documentElement)
 </script>
-<link rel="stylesheet" href="style.css?v=2.4.0">
+<link rel="stylesheet" href="style.css?v=2.4.1">
 </head>
 <body>
 <svg hidden><defs>
@@ -40,7 +40,7 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
 <header id="head">
   <h1 id="title" aria-label="Tonfang"><span aria-hidden="true">Tonfang</span></h1>
   <div class="tools" id="tools">
-    <div class="search" id="search"><button class="ic" id="sBtn" aria-label="Suchen" aria-expanded="false"><svg><use href="#i-search"/></svg></button><input type="text" inputmode="search" id="q" placeholder="Ton suchen" aria-label="Ton suchen" tabindex="-1"></div>
+    <div class="search" id="search"><button class="ic" id="sBtn" aria-label="Suchen" aria-expanded="false"><svg><use href="#i-search"/></svg></button><input type="text" inputmode="search" id="q" placeholder="Eigene Töne suchen" aria-label="Eigene Töne suchen" tabindex="-1"></div>
     <button class="ic" id="more" aria-label="Mehr" aria-haspopup="menu" aria-expanded="false" aria-controls="menu"><svg><use href="#i-more"/></svg></button>
   </div>
   <button class="ic" id="closeNew" aria-label="Schließen" hidden><svg><use href="#i-x"/></svg></button>
@@ -52,7 +52,7 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
   <div id="boardSkel" class="grid" aria-hidden="true"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>
   <div class="card empty" id="empty" hidden><h2>Noch keine Töne</h2><p class="mut">Hol dir einen Ton aus einem Video und lege ihn auf eine Taste. Hast du schon ein Soundboard als Datei, spiele es ein.</p><button class="main magnet" id="first"><span class="lbl">Ersten Ton hinzufügen</span></button><button id="firstLoad">Soundboard einspielen</button></div>
   <div id="favBox" hidden><h2>Favoriten</h2><div class="strip" id="favs"></div></div>
-  <div id="allBox" hidden><h2>Alle Töne <span class="odo" id="count"></span></h2><p class="mut" id="none" hidden>Kein Ton passt zu deiner Suche.</p><div class="grid" id="pads"></div>
+  <div id="allBox" hidden><h2>Alle Töne <span class="odo" id="count"></span></h2><div id="none" hidden><p class="mut">Kein Ton auf deinem Soundboard passt dazu.</p><button id="noneFree"></button></div><div class="grid" id="pads"></div>
   <p class="mut small" id="tip">Lange auf eine Taste drücken, um sie zu bearbeiten.</p></div>
   <div id="listBox" hidden><p class="mut">Zum Sortieren am Griff ziehen, zum Teilen oder Löschen nach links wischen.</p><ul id="list"></ul></div>
 </section>
@@ -95,7 +95,7 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
     <details><summary>So kommt der Ton hierher</summary><ol><li>Speichere dein Video in Snapchat auf dem Handy.</li><li>Tippe unten auf das Plus und wähle es aus. Ist Tonfang auf Android installiert, kannst du es auch über „Teilen“ an Tonfang schicken.</li><li>Oder tippe auf das Plus und dann auf „Aufnehmen“.</li><li>Ausschnitt einstellen, dann „Aufs Soundboard“.</li></ol></details>
   </div>
   <div class="card rev"><h2>Alles löschen</h2><p class="mut">Löscht alle Töne von diesem Gerät.</p><button class="hold" id="wipe"><i class="fill"></i><span class="lbl">Zum Löschen gedrückt halten</span></button></div>
-  <footer>Nutze und teile nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 2.4.0</footer>
+  <footer>Nutze und teile nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 2.4.1</footer>
 </section>
 </main>
 </div>
@@ -142,17 +142,17 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
 <dialog id="dlgF" aria-labelledby="dlgFT"><div class="grab" id="grabF"><i></i><h2 id="dlgFT">Freie Sounds suchen</h2><button class="ic" id="dlgFX" aria-label="Schließen"><svg><use href="#i-x"/></svg></button></div>
 <form class="row fq" id="fForm"><input type="text" id="fQ" inputmode="search" enterkeyhint="search" maxlength="60" autocomplete="off" placeholder="z. B. Applaus" aria-label="Was suchst du?"><button class="main">Suchen</button></form>
 <div class="tips" id="fTips"></div>
-<label class="sw"><span>Auch Töne mit Namensnennung<small class="mut">Beim Weitergeben musst du dann den Urheber nennen. Tonfang schreibt ihn dazu.</small></span><input type="checkbox" role="switch" id="fBy"><i></i></label>
+<div id="fBody"><label class="sw"><span>Auch Töne mit Namensnennung<small class="mut">Beim Weitergeben musst du dann den Urheber nennen. Tonfang schreibt ihn dazu.</small></span><input type="checkbox" role="switch" id="fBy"><i></i></label>
 <p id="fMsg" class="mut" role="status"></p><ul id="fRes"></ul>
-<p class="mut small">Quelle: Wikimedia Commons. Dein Suchwort wird dorthin geschickt. Die Lizenz tragen die Nutzer dort selbst ein.</p></dialog>
+<p class="mut small">Quelle: Wikimedia Commons. Dein Suchwort wird dorthin geschickt. Die Lizenz tragen die Nutzer dort selbst ein.</p></div></dialog>
 
 <input type="file" id="bakFile" accept=".txt,.json,text/plain,application/json" hidden>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="ui.js?v=2.4.0"></script>
-<script src="app.js?v=2.4.0"></script>
-<script src="board.js?v=2.4.0"></script>
-<script src="link.js?v=2.4.0"></script>
-<script src="record.js?v=2.4.0"></script>
-<script src="free.js?v=2.4.0"></script>
+<script src="ui.js?v=2.4.1"></script>
+<script src="app.js?v=2.4.1"></script>
+<script src="board.js?v=2.4.1"></script>
+<script src="link.js?v=2.4.1"></script>
+<script src="record.js?v=2.4.1"></script>
+<script src="free.js?v=2.4.1"></script>
 </body>
 </html>
