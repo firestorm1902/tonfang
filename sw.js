@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'tonfang-2.0.0';
-const FILES = ['./', 'index.html', 'style.css', 'ui.js', 'app.js', 'board.js', 'encoder.js', 'lame.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'tonfang-2.1.0';
+const FILES = ['./', 'index.html', 'style.css', 'ui.js', 'app.js', 'board.js', 'link.js', 'encoder.js', 'lame.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   // Nur eigene alte Caches löschen: andere Apps teilen sich dieselbe github.io-Adresse

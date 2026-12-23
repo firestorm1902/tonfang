@@ -8,6 +8,7 @@ Web-App, die den Ton aus einem Video oder einer Audiodatei als MP3 speichert. Di
 - Soundboard: Töne auf farbige Tasten legen, umbenennen, sortieren, löschen (gespeichert im Browser des Geräts)
 - Fertige Töne nachträglich zuschneiden, lauter oder leiser machen
 - Einzelne Töne als MP3 oder das ganze Soundboard als Datei teilen und auf einem anderen Gerät einspielen
+- Soundboard per Link teilen: verschlüsselt in Firestore (Sammlung `tfShare`), 30 Tage gültig. Die Zugriffsregeln stehen in der gemeinsamen `firestore.rules` im Repo `wexhainis-stundentracker`
 - Wiedergabe in der Benachrichtigungsleiste pausieren und stoppen
 - Installierbar, funktioniert danach offline
 - Android: Videos über „Teilen“ direkt an die App schicken

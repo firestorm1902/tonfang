@@ -184,29 +184,31 @@ addEventListener('keydown', e => {
 });
 
 /* Blatt von unten: hängt am Finger, federt zurück, Hintergrund weicht nach hinten */
-const sheet = {
-  h: 1,
-  s: new Spring(0, y => {
-    const k = clamp(1 - y / sheet.h, 0, 1);
-    $('dlg').style.transform = y ? `translateY(${y}px)` : 'none'; $('dlg').style.setProperty('--bd', k * 0.5);
+function makeSheet(d, g, name) {
+  let h = 1;
+  const s = new Spring(0, y => {
+    const k = clamp(1 - y / h, 0, 1);
+    d.style.transform = y ? `translateY(${y}px)` : 'none'; d.style.setProperty('--bd', k * 0.5);
     $('app').style.transform = k && !calm() ? `scale(${1 - k * 0.05})` : ''; $('app').style.opacity = 1 - k * 0.15;
-  }),
-  open() { $('dlg').showModal(); this.h = $('dlg').offsetHeight + 20; if (!this.s.id) this.s.set(this.h); this.s.to(0); openLayer('sheet', () => this.shut()); },
-  shut(v) { this.s.to(this.h, { v, done: () => $('dlg').close() }); }
-};
-const closeSheet = () => closeLayer('sheet');
-$('dlgX').onclick = closeSheet;
-$('dlg').oncancel = e => { e.preventDefault(); closeSheet(); };
-$('dlg').onclick = e => { if (e.target === $('dlg')) { const r = $('dlg').getBoundingClientRect(); if (e.clientY < r.top) closeSheet(); } };
-$('grab').onpointerdown = e => {
-  if (e.target.closest('button')) return;
-  const g = $('grab'), y0 = e.clientY - sheet.s.x, tr = tracker(); g.setPointerCapture(e.pointerId); sheet.s.set(sheet.s.x);
-  g.onpointermove = m => { const y = m.clientY - y0; tr.add(m.clientY); sheet.s.set(y < 0 ? -rubber(-y) : y); };
-  g.onpointerup = g.onpointercancel = () => {
-    g.onpointermove = g.onpointerup = g.onpointercancel = null; const v = tr.get();
-    if (sheet.s.x + v * 0.18 > sheet.h * 0.45) { closeLayer('sheet', true); sheet.shut(v); } else sheet.s.to(0, { v, bounce: Math.abs(v) > 300 });
+  });
+  const shut = v => s.to(h, { v, done: () => d.close() });
+  const close = () => closeLayer(name);
+  d.oncancel = e => { e.preventDefault(); close(); };
+  d.onclick = e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) close(); };
+  g.onpointerdown = e => {
+    if (e.target.closest('button')) return;
+    const y0 = e.clientY - s.x, tr = tracker(); g.setPointerCapture(e.pointerId); s.set(s.x);
+    g.onpointermove = m => { const y = m.clientY - y0; tr.add(m.clientY); s.set(y < 0 ? -rubber(-y) : y); };
+    g.onpointerup = g.onpointercancel = () => {
+      g.onpointermove = g.onpointerup = g.onpointercancel = null; const v = tr.get();
+      if (s.x + v * 0.18 > h * 0.45) { closeLayer(name, true); shut(v); } else s.to(0, { v, bounce: Math.abs(v) > 300 });
+    };
   };
-};
+  return { close, open() { if (!d.open) d.showModal(); h = d.offsetHeight + 20; if (!s.id) s.set(h); s.to(0); openLayer(name, () => shut()); } };
+}
+const sheet = makeSheet($('dlg'), $('grab'), 'sheet');
+const closeSheet = () => sheet.close();
+$('dlgX').onclick = closeSheet;
 
 /* Ziffern rollen einzeln */
 function odometer(box, n) {

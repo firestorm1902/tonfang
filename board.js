@@ -278,23 +278,25 @@ async function boardFile() {
   return new File([...parts, ']}'], `tonfang-soundboard-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.txt`, { type: 'text/plain' });
 }
 const noSounds = b => { if (sounds.length) return false; if (b) shake(b); toast('Es gibt noch keine Töne. Füge zuerst einen über das Plus hinzu.'); return true; };
-async function shareBoard(b) { if (noSounds(b)) return; try { await shareFile(await boardFile(), 'Tonfang-Soundboard'); } catch (e) { toast('Die Datei konnte nicht erstellt werden.', null, true); } }
-async function restore(file) {
-  let list;
-  try {
-    const j = JSON.parse(await file.text()); if (j.app !== 'tonfang' || !Array.isArray(j.toene)) throw 0;
-    list = j.toene.map(t => {
+function parseBoard(text) {
+  const j = JSON.parse(text); if (j.app !== 'tonfang' || !Array.isArray(j.toene)) throw 0;
+  return j.toene.map(t => {
       if (!/^[\w-]{1,40}$/.test(t.id) || typeof t.name !== 'string') throw 0;
       const mp3 = Uint8Array.from(atob(t.mp3), c => c.charCodeAt(0)).buffer; if (!mp3.byteLength) throw 0;
       return { id: t.id, name: t.name.slice(0, 40) || 'Ton', mp3, dur: +t.dur > 0 ? +t.dur : undefined, fav: t.fav === true, color: COLORS.some(c => c[1] === t.color) ? t.color : COLORS[0][1], pos: +t.pos || 0 };
     });
-  } catch (e) { return toast('Das ist keine lesbare Soundboard-Datei von Tonfang.', null, true); }
+}
+async function restore(file) {
+  let list; try { list = parseBoard(await file.text()); } catch (e) { return toast('Das ist keine lesbare Soundboard-Datei von Tonfang.', null, true); }
+  await addList(list);
+}
+async function addList(list) {
   const have = new Set(sounds.map(s => s.id)), fresh = list.filter(s => !have.has(s.id) && have.add(s.id)).sort((a, b) => a.pos - b.pos), top = sounds.reduce((m, x) => Math.max(m, x.pos), 0);
   fresh.forEach((s, i) => { s.pos = top + i + 1; });
   try { if (fresh.length) await tx('readwrite', o => { fresh.forEach(s => o.put(s)); }); } catch (e) { return toast('Die Töne konnten nicht gespeichert werden. Vielleicht ist der Speicher voll.', null, true); }
   sounds.push(...fresh); showView('board'); render();
   const old = list.length - fresh.length, n = x => x === 1 ? '1 Ton' : x + ' Töne';
-  toast(fresh.length ? `${n(fresh.length)} eingespielt${old ? `, ${old} schon vorhanden` : ''}.` : 'Alle Töne aus der Datei sind schon da.');
+  toast(fresh.length ? `${n(fresh.length)} eingespielt${old ? `, ${old} schon vorhanden` : ''}.` : 'Diese Töne sind alle schon auf deinem Soundboard.');
 }
 $('boardShare').onclick = e => shareBoard(e.currentTarget);
 $('bakSave').onclick = async e => { if (noSounds(e.currentTarget)) return; try { download(await boardFile()); toast('Soundboard-Datei wurde gespeichert.'); } catch (x) { toast('Die Datei konnte nicht erstellt werden.', null, true); } };
@@ -303,7 +305,7 @@ $('bakFile').onchange = e => { if (e.target.files[0]) restore(e.target.files[0])
 
 /* ---- Start ---- */
 pill();
-(async () => {
+const started = (async () => {
   try { sounds = [...await tx('readonly', o => o.getAll()), ...sounds]; } catch (e) { toast('Das Soundboard kann in diesem Browser nicht gespeichert werden.', null, true); }
   render();
   if (!calm()) [...document.querySelectorAll('#pads .cell')].slice(0, 12).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: Math.min(i, 6) * 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));

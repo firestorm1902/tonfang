@@ -99,7 +99,7 @@ function encode() {
     const from = Math.floor(+$('a').value * RATE), to = Math.min(buf.length, Math.ceil(+$('b').value * RATE)), ch = [];
     for (let i = 0; i < Math.min(2, buf.numberOfChannels); i++) ch.push(buf.getChannelData(i).slice(from, to));
     const dur = ch[0].length / RATE;
-    busy(true); worker = new Worker('encoder.js?v=2.0.0');
+    busy(true); worker = new Worker('encoder.js?v=2.1.0');
     worker.onerror = () => { cancelEncode(); no(new Error('encoder')); };
     worker.onmessage = e => {
       if (e.data.progress !== undefined) { $('add').querySelector('.fill').style.transform = `scaleX(${e.data.progress})`; return; }

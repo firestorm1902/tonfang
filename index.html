@@ -13,7 +13,7 @@
 (d=>{let t;try{t=localStorage.getItem('tonfang-design')}catch(e){}
 d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')})(document.documentElement)
 </script>
-<link rel="stylesheet" href="style.css?v=2.0.0">
+<link rel="stylesheet" href="style.css?v=2.1.0">
 </head>
 <body>
 <svg hidden><defs>
@@ -83,8 +83,9 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
     <label class="sw"><span>In der Benachrichtigungsleiste steuern<small class="mut">Andere Musik pausiert dann beim Abspielen.</small></span><input type="checkbox" role="switch" id="setNote"><i></i></label>
   </div>
   <div class="card rev"><h2>Soundboard teilen und sichern</h2>
-    <p class="mut">Alle Töne kommen in eine Datei. Wer sie bekommt, öffnet Tonfang und spielt sie dort ein. Deine Töne liegen nur auf diesem Gerät, sichere sie deshalb ab und zu.</p>
+    <p class="mut">Zum Verschicken nimmst du am besten einen Link. Deine Töne liegen sonst nur auf diesem Gerät, sichere sie deshalb ab und zu als Datei.</p>
     <button id="boardShare">Soundboard teilen</button>
+    <div id="links" hidden><h3>Deine Links</h3><ul id="linkList"></ul></div>
     <div class="row"><button id="bakSave">Datei speichern</button><button id="bakLoad">Einspielen</button></div>
   </div>
   <div class="card rev"><h2>Tonfang</h2>
@@ -92,7 +93,7 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
     <details><summary>So kommt der Ton hierher</summary><ol><li>Speichere dein Video in Snapchat auf dem Handy.</li><li>Tippe unten auf das Plus und wähle es aus. Ist Tonfang auf Android installiert, kannst du es auch über „Teilen“ an Tonfang schicken.</li><li>Ausschnitt einstellen, dann „Aufs Soundboard“.</li></ol></details>
   </div>
   <div class="card rev"><h2>Alles löschen</h2><p class="mut">Löscht alle Töne von diesem Gerät.</p><button class="hold" id="wipe"><i class="fill"></i><span class="lbl">Zum Löschen gedrückt halten</span></button></div>
-  <footer>Nutze und teile nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 2.0.0</footer>
+  <footer>Nutze und teile nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 2.1.0</footer>
 </section>
 </main>
 </div>
@@ -119,10 +120,19 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
 <div class="row"><button id="pShare">Teilen</button><button id="pSave">MP3 speichern</button></div>
 <button class="del" id="del">Löschen</button></dialog>
 
+<dialog id="dlgL" aria-labelledby="dlgLT"><div class="grab" id="grabL"><i></i><h2 id="dlgLT">Soundboard teilen</h2><button class="ic" id="dlgLX" aria-label="Schließen"><svg><use href="#i-x"/></svg></button></div>
+<div class="part" id="lOffer"><p class="mut">Für den Link werden deine Töne verschlüsselt ins Internet hochgeladen. Jeder mit dem Link kann sie übernehmen. Nach 30 Tagen läuft er ab, löschen kannst du ihn jederzeit in den Einstellungen.</p>
+<button class="main prog" id="lMake"><i class="fill"></i><span class="lbl">Link erstellen</span><svg class="ck"><use href="#i-check"/></svg></button><button id="lFile">Als Datei teilen</button></div>
+<div class="part" id="lReady" hidden><p id="lUntil"></p><input type="text" id="lUrl" readonly aria-label="Link"><button class="main" id="lSend">Link teilen</button><button id="lCopy">Kopieren</button></div>
+<div class="part" id="lWait" hidden><p class="mut">Soundboard wird geladen …</p><i class="sk"></i><i class="sk"></i></div>
+<div class="part" id="lGot" hidden><p id="lNames"></p><p class="mut">Deine eigenen Töne bleiben erhalten.</p><button class="main" id="lTake"><span></span></button></div>
+<p id="lMsg" role="alert"></p></dialog>
+
 <input type="file" id="bakFile" accept=".txt,.json,text/plain,application/json" hidden>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="ui.js?v=2.0.0"></script>
-<script src="app.js?v=2.0.0"></script>
-<script src="board.js?v=2.0.0"></script>
+<script src="ui.js?v=2.1.0"></script>
+<script src="app.js?v=2.1.0"></script>
+<script src="board.js?v=2.1.0"></script>
+<script src="link.js?v=2.1.0"></script>
 </body>
 </html>

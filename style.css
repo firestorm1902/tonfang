@@ -144,6 +144,8 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.9rem;color:va
 .cols{display:flex;justify-content:space-between}
 .cols input{appearance:none;width:44px;height:44px;border-radius:50%;margin:0;background:oklch(.82 .11 var(--h));cursor:pointer;transition:transform var(--dur-base) var(--ease-spring)}
 .cols input:checked{box-shadow:0 0 0 3px var(--over),0 0 0 6px var(--ink);transform:scale(.86)}
+.part{display:grid;gap:12px}#lMsg{color:var(--red);font-weight:600}#lMsg:empty{display:none}#lNames{overflow-wrap:anywhere}
+h3{font-size:1rem;margin:4px 0 0}#linkList{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}#linkList li{display:grid;gap:8px;background:var(--card)}#linkList .row button{font-size:.9rem;padding:8px}
 /* Schalter */
 .sw{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;cursor:pointer}
 .sw input{position:absolute;opacity:0}.sw>i{flex:none;width:54px;height:32px;border-radius:16px;background:var(--line);padding:3px;transition:background-color var(--dur-base)}
