@@ -8,6 +8,7 @@ const fmt = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0')
 
 async function load(file) {
   const no = ++loadNo;
+  showView('new');
   stop(); cancelEncode();
   buf = null; $('edit').hidden = true;
   if (file.size > MAX_MB * 1048576) return say(`Die Datei ist zu groß (höchstens ${MAX_MB} MB).`, true);
@@ -83,9 +84,14 @@ async function play() {
 }
 
 function cancelEncode() { if (worker) worker.terminate(); worker = null; busy(false); }
+function showView(v) {
+  $('board').hidden = v !== 'board'; $('new').hidden = v !== 'new';
+  $('tabBoard').setAttribute('aria-pressed', v === 'board'); $('tabNew').setAttribute('aria-pressed', v === 'new');
+  if (v === 'board') stop(); else draw();
+}
 function busy(on) {
   $('prog').hidden = !on; $('prog').value = 0;
-  for (const id of ['save', 'share', 'a', 'b', 'kbps']) $(id).disabled = on;
+  for (const id of ['add', 'save', 'share', 'a', 'b', 'kbps']) $(id).disabled = on;
 }
 
 function encode() {
@@ -114,11 +120,16 @@ function download(f) {
   say(`„${f.name}“ wurde erstellt (${(f.size / 1048576).toFixed(1).replace('.', ',')} MB).`);
 }
 
-async function run(share) {
+async function run(mode) {
   stop(); say('MP3 wird erstellt …');
   let f;
   try { f = await encode(); } catch (e) { return say('Die MP3 konnte nicht erstellt werden. Bitte nochmal versuchen.', true); }
-  if (!share) return download(f);
+  if (mode === 'board') {
+    try { await addSound($('name').value.trim() || 'Ton', await f.arrayBuffer()); say(''); showView('board'); }
+    catch (e) { say('Der Ton konnte nicht gespeichert werden. Vielleicht ist der Speicher voll.', true); }
+    return;
+  }
+  if (mode === 'save') return download(f);
   try { await navigator.share({ files: [f] }); say(''); }
   catch (e) { if (e.name === 'AbortError') say(''); else download(f); }
 }
@@ -127,8 +138,9 @@ $('file').onchange = e => { if (e.target.files[0]) load(e.target.files[0]); e.ta
 $('a').oninput = () => trim('a');
 $('b').oninput = () => trim('b');
 $('play').onclick = play;
-$('save').onclick = () => run(false);
-$('share').onclick = () => run(true);
+$('save').onclick = () => run('save');
+$('add').onclick = () => run('board');
+$('share').onclick = () => run('share');
 addEventListener('resize', draw);
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', draw);
 addEventListener('dragover', e => { e.preventDefault(); $('pick').classList.add('over'); });

@@ -38,13 +38,51 @@ progress{width:100%;accent-color:var(--acc)}
 #msg.err{color:var(--acc);font-weight:600}
 ol{margin:8px 0 0;padding-left:1.3em}
 summary{cursor:pointer;font-weight:600;min-height:32px}
+nav{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px}
+nav button{flex:1;border:0;min-height:44px;border-radius:10px;color:var(--mut)}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.view{display:grid;gap:16px;min-width:0}
+#pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+#pads li{min-width:0}
+.pad{position:relative;overflow:hidden;width:100%;height:104px;border:0;border-radius:16px;padding:10px;color:#10262d;background:var(--p);display:flex;align-items:flex-end;text-align:left;font-size:.95rem;line-height:1.2;transition:transform .1s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pad:active{transform:scale(.95)}
+.pad span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.pad i{position:absolute;inset:0;background:#fff;opacity:.5;transform:scaleX(0);transform-origin:left}
+.pad.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.editing .pad{outline:2px dashed var(--ink);outline-offset:-6px}
+.empty{text-align:center;padding:32px 16px;justify-items:center}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:18px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:14px}
+dialog h2{margin:0;font-size:1.2rem}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.9rem;color:var(--mut);padding:0 0 6px}
+.cols{display:flex;justify-content:space-between;gap:6px}
+.cols input{appearance:none;width:42px;height:42px;border-radius:50%;margin:0;background:var(--p);cursor:pointer}
+.cols input:checked{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.del{color:var(--acc)}
+#toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));margin:auto;max-width:488px;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;z-index:5}
+#toast button{border:0;color:inherit;text-decoration:underline;min-height:44px}
+#bin{position:fixed;left:50%;bottom:92px;width:64px;height:72px;margin-left:-32px;color:var(--acc);z-index:4;pointer-events:none;animation:binin .9s both}
+#bin svg{width:100%;height:100%;overflow:visible}
+#bin .lid{transform-box:fill-box;transform-origin:100% 100%;animation:lid .9s both}
+@keyframes binin{0%{transform:translateY(40px);opacity:0}20%,80%{transform:none;opacity:1}100%{transform:translateY(40px);opacity:0}}
+@keyframes lid{0%,10%{transform:none}25%,55%{transform:rotate(38deg)}68%,100%{transform:none}}
 footer{font-size:.85rem;color:var(--mut)}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Tonfang</h1><p class="mut">Video rein, MP3 raus. Alles bleibt auf deinem Gerät.</p></header>
+<header><h1>Tonfang</h1><p class="mut">Töne aus Videos holen und ein Soundboard bauen. Alles bleibt auf deinem Gerät.</p></header>
+<nav aria-label="Ansicht"><button id="tabBoard" aria-pressed="false">Soundboard</button><button id="tabNew" aria-pressed="true">Neuer Ton</button></nav>
 
+<section class="view" id="board" hidden>
+<div class="card empty" id="empty"><p><b>Noch keine Töne</b></p><p class="mut">Hol dir einen Ton aus einem Video und lege ihn auf eine Taste.</p><button class="main" id="first">Ersten Ton hinzufügen</button></div>
+<div class="row" id="tools"><button id="stopAll">Alle stoppen</button><button id="editMode" aria-pressed="false">Bearbeiten</button></div>
+<p class="mut" id="hint" hidden>Tippe auf eine Taste, um sie zu ändern.</p>
+<ul id="pads"></ul>
+</section>
+
+<section class="view" id="new">
 <div>
 <input type="file" id="file" accept="video/*,audio/*">
 <label class="pick" for="file" id="pick"><b>Video oder Audio auswählen</b><span class="mut">zum Beispiel ein aus Snapchat gespeichertes Video</span></label>
@@ -56,20 +94,32 @@ footer{font-size:.85rem;color:var(--mut)}
 <label class="f"><span class="lbl"><span>Anfang</span><output id="aOut"></output></span><input type="range" id="a" min="0" step="0.05"></label>
 <label class="f"><span class="lbl"><span>Ende</span><output id="bOut"></output></span><input type="range" id="b" min="0" step="0.05"></label>
 <button id="play">Ausschnitt anhören</button>
-<label class="f">Dateiname<input type="text" id="name" maxlength="80" autocomplete="off"></label>
+<label class="f">Name<input type="text" id="name" maxlength="80" autocomplete="off"></label>
 <label class="f">Qualität<select id="kbps"><option value="128">128 kbit/s (klein)</option><option value="192" selected>192 kbit/s (gut)</option><option value="320">320 kbit/s (beste)</option></select></label>
 <progress id="prog" max="1" value="0" aria-label="Fortschritt" hidden></progress>
-<div class="row"><button class="main" id="save">MP3 speichern</button><button id="share" hidden>Teilen</button></div>
+<button class="main" id="add">Aufs Soundboard</button>
+<div class="row"><button id="save">MP3 speichern</button><button id="share" hidden>Teilen</button></div>
 </section>
 
 <details class="card"><summary>So kommt der Ton hierher</summary>
 <ol>
 <li>Speichere dein Video in Snapchat auf dem Handy.</li>
 <li>Wähle es hier aus. Ist Tonfang auf Android installiert, kannst du es auch über „Teilen“ an Tonfang schicken.</li>
-<li>Anfang und Ende einstellen, dann „MP3 speichern“.</li>
+<li>Anfang und Ende einstellen, dann „Aufs Soundboard“ oder „MP3 speichern“.</li>
 </ol></details>
-<footer>Nutze nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 1.0.0</footer>
+</section>
+<footer>Nutze nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 1.1.0</footer>
 </main>
+<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog">
+<h2 id="dlgT">Taste bearbeiten</h2>
+<label class="f">Name<input type="text" id="pName" maxlength="40" autocomplete="off"></label>
+<fieldset><legend>Farbe</legend><div class="cols" id="cols"></div></fieldset>
+<div class="row"><button type="button" id="mvL">Nach vorne</button><button type="button" id="mvR">Nach hinten</button></div>
+<div class="row"><button type="button" class="del" id="del">Löschen</button><button type="button" id="pSave">MP3 speichern</button></div>
+<button class="main" value="ok">Fertig</button>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
 <script src="app.js"></script>
+<script src="board.js"></script>
 </body>
 </html>
