@@ -14,7 +14,7 @@ Snapchat-Links oder die Snapchat-Sound-Bibliothek werden nicht unterstützt.
 ## Veröffentlichen
 Alle Dateien in das Hauptverzeichnis des Repos legen, dann unter Settings → Pages den Branch `main` und `/ (root)` wählen.
 
-Bei Änderungen die Version in `sw.js` und `index.html` erhöhen.
+Bei Änderungen die Version in `sw.js` und `index.html` erhöhen (dort auch hinter `?v=` bei den Skripten).
 
 ## Lizenz des Encoders
 `lame.js` ist [@breezystack/lamejs](https://www.npmjs.com/package/@breezystack/lamejs), siehe `LAME-LIZENZ.txt`.

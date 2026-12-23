@@ -1,10 +1,14 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const RATE = 44100, MAX_MB = 300;
-let buf = null, peaks = [], ctx = null, src = null, worker = null, loadNo = 0;
+let buf = null, peaks = [], ctx = null, src = null, worker = null, loadNo = 0, head = null;
 
-const say = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; };
-const fmt = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0').replace('.', ',');
+const say = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; if (err) toast(t); };
+// Kurze Töne (unter 10 Sekunden) mit Hundertsteln anzeigen
+const fmt = (s, total) => {
+  const d = total < 10 ? 2 : 1, f = 10 ** d, n = Math.floor(s * f + 1e-6) / f;
+  return Math.floor(n / 60) + ':' + (n % 60).toFixed(d).padStart(d + 3, '0').replace('.', ',');
+};
 
 async function load(file) {
   const no = ++loadNo;
@@ -25,7 +29,6 @@ async function load(file) {
   buf = decoded;
   for (const k of ['a', 'b']) $(k).max = buf.duration;
   $('a').value = 0; $('b').value = buf.duration;
-  $('b').step = 'any'; $('b').value = buf.duration;
   $('name').value = file.name.replace(/\.[^.]+$/, '') || 'Ton';
   makePeaks();
   $('edit').hidden = false;
@@ -54,8 +57,12 @@ function draw() {
     g.fillStyle = css.getPropertyValue(t >= +$('a').value && t <= +$('b').value ? '--acc' : '--wave');
     g.fillRect(i * bw, (h - bh) / 2, bw * 0.65, bh);
   });
-  $('aOut').textContent = fmt(+$('a').value);
-  $('bOut').textContent = fmt(+$('b').value);
+  if (head !== null) {
+    g.fillStyle = css.getPropertyValue('--ink');
+    g.fillRect(Math.min(w - 3, head / buf.duration * w), 0, 3, h);
+  }
+  $('aOut').textContent = fmt(+$('a').value, buf.duration);
+  $('bOut').textContent = fmt(+$('b').value, buf.duration);
 }
 
 function trim(moved) {
@@ -71,6 +78,7 @@ function trim(moved) {
 function stop() {
   if (src) { src.onended = null; try { src.stop(); } catch (e) {} src = null; }
   $('play').textContent = 'Ausschnitt anhören';
+  if (head !== null) { head = null; draw(); }
 }
 
 async function play() {
@@ -79,8 +87,18 @@ async function play() {
   src = ctx.createBufferSource();
   src.buffer = buf; src.connect(ctx.destination); src.onended = stop;
   $('play').textContent = 'Stopp';
+  const me = src;
   await ctx.resume();
-  if (src) src.start(0, +$('a').value, +$('b').value - +$('a').value);
+  if (src !== me) return;
+  const from = +$('a').value, len = +$('b').value - from, t0 = ctx.currentTime;
+  me.start(0, from, len);
+  (function step() {
+    if (src !== me) return;
+    const t = Math.min(len, Math.max(0, ctx.currentTime - t0));
+    head = from + t;
+    $('play').textContent = `Stopp · ${fmt(t, len)} / ${fmt(len, len)}`;
+    draw(); requestAnimationFrame(step);
+  })();
 }
 
 function cancelEncode() { if (worker) worker.terminate(); worker = null; busy(false); }
@@ -88,6 +106,7 @@ function showView(v) {
   $('board').hidden = v !== 'board'; $('new').hidden = v !== 'new';
   $('tabBoard').setAttribute('aria-pressed', v === 'board'); $('tabNew').setAttribute('aria-pressed', v === 'new');
   if (v === 'board') stop(); else draw();
+  scrollTo(0, 0);
 }
 function busy(on) {
   $('prog').hidden = !on; $('prog').value = 0;

@@ -48,6 +48,8 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pad:active{transform:scale(.95)}
 .pad span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .pad i{position:absolute;inset:0;background:#fff;opacity:.5;transform:scaleX(0);transform-origin:left}
+.pad .time{position:absolute;top:9px;left:10px;font-size:.78rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#play{font-variant-numeric:tabular-nums}
 .pad.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .editing .pad{outline:2px dashed var(--ink);outline-offset:-6px}
 .empty{text-align:center;padding:32px 16px;justify-items:center}
@@ -91,8 +93,8 @@ footer{font-size:.85rem;color:var(--mut)}
 
 <section class="card" id="edit" hidden>
 <canvas id="wave" role="img" aria-label="Lautstärkeverlauf mit gewähltem Ausschnitt"></canvas>
-<label class="f"><span class="lbl"><span>Anfang</span><output id="aOut"></output></span><input type="range" id="a" min="0" step="0.05"></label>
-<label class="f"><span class="lbl"><span>Ende</span><output id="bOut"></output></span><input type="range" id="b" min="0" step="0.05"></label>
+<label class="f"><span class="lbl"><span>Anfang</span><output id="aOut"></output></span><input type="range" id="a" min="0" step="any"></label>
+<label class="f"><span class="lbl"><span>Ende</span><output id="bOut"></output></span><input type="range" id="b" min="0" step="any"></label>
 <button id="play">Ausschnitt anhören</button>
 <label class="f">Name<input type="text" id="name" maxlength="80" autocomplete="off"></label>
 <label class="f">Qualität<select id="kbps"><option value="128">128 kbit/s (klein)</option><option value="192" selected>192 kbit/s (gut)</option><option value="320">320 kbit/s (beste)</option></select></label>
@@ -108,7 +110,7 @@ footer{font-size:.85rem;color:var(--mut)}
 <li>Anfang und Ende einstellen, dann „Aufs Soundboard“ oder „MP3 speichern“.</li>
 </ol></details>
 </section>
-<footer>Nutze nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 1.1.0</footer>
+<footer>Nutze nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 1.2.0</footer>
 </main>
 <dialog id="dlg" aria-labelledby="dlgT"><form method="dialog">
 <h2 id="dlgT">Taste bearbeiten</h2>
@@ -119,7 +121,7 @@ footer{font-size:.85rem;color:var(--mut)}
 <button class="main" value="ok">Fertig</button>
 </form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
-<script src="app.js"></script>
-<script src="board.js"></script>
+<script src="app.js?v=1.2.0"></script>
+<script src="board.js?v=1.2.0"></script>
 </body>
 </html>

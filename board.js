@@ -41,9 +41,9 @@ function render() {
   $('editMode').setAttribute('aria-pressed', editing);
   $('pads').className = editing ? 'editing' : '';
   $('pads').replaceChildren(...sounds.map(s => {
-    const li = document.createElement('li'), b = document.createElement('button'), bar = document.createElement('i'), t = document.createElement('span');
+    const li = document.createElement('li'), b = document.createElement('button'), bar = document.createElement('i'), t = document.createElement('span'), time = document.createElement('b');
     b.className = 'pad'; b.dataset.id = s.id; b.style.setProperty('--p', s.color);
-    t.textContent = s.name; b.append(bar, t); li.append(b);
+    t.textContent = s.name; time.className = 'time'; b.append(bar, t, time); li.append(b);
     b.onclick = () => editing ? openEdit(s) : toggle(s);
     if (playing.has(s.id)) b.classList.add('on');
     return li;
@@ -71,13 +71,16 @@ function halt(id) {
   const p = playing.get(id); playing.delete(id);
   if (p && p.node) try { p.node.stop(); } catch (e) {}
   const b = padOf(id);
-  if (b) { b.classList.remove('on'); b.firstChild.style.transform = ''; }
+  if (b) { b.classList.remove('on'); b.firstChild.style.transform = ''; b.lastChild.textContent = ''; }
 }
 const haltAll = () => [...playing.keys()].forEach(halt);
 function tick() {
   for (const [id, p] of playing) {
     const b = padOf(id);
-    if (b && p.node) b.firstChild.style.transform = `scaleX(${Math.min(1, (ctx.currentTime - p.start) / p.len)})`;
+    if (!b || !p.node) continue;
+    const t = Math.min(p.len, Math.max(0, ctx.currentTime - p.start));
+    b.firstChild.style.transform = `scaleX(${t / p.len})`;
+    b.lastChild.textContent = `${fmt(t, p.len)} / ${fmt(p.len, p.len)}`;
   }
   if (playing.size) requestAnimationFrame(tick);
 }
