@@ -11,6 +11,7 @@ Web-App, die den Ton aus einem Video oder einer Audiodatei als MP3 speichert. Di
 - Soundboard per Link teilen: verschlüsselt in Firestore (Sammlung `tfShare`), 30 Tage gültig. Die Zugriffsregeln stehen in der gemeinsamen `firestore.rules` im Repo `wexhainis-stundentracker`
 - Töne laufen zusammen mit anderer Musik (Spotify usw.), abschaltbar
 - Wiedergabe in der Benachrichtigungsleiste pausieren und stoppen
+- Aufnehmen mit dem Mikrofon, am PC auch Tab- oder Systemsound
 - Installierbar, funktioniert danach offline
 - Android: Videos über „Teilen“ direkt an die App schicken
 
