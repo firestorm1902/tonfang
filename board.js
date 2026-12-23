@@ -92,7 +92,7 @@ async function toggle(s) {
   if (cfg.get('einzeln', '0') === '1') haltAll(true); else for (const [id, q] of playing) if (q.paused) halt(id);
   audio(); stop(); buzz(8);
   const n = { s, node: null, off: 0, t0: 0, len: s.dur || 1, paused: false }; playing.set(s.id, n); last = s; note(); paint();
-  try { await ctx.resume(); const b = await soundBuffer(s); if (playing.get(s.id) !== n) return; n.buf = b; n.len = b.duration; if (!n.paused) startNode(n); }
+  try { await ctx.resume(); const b = await soundBuffer(s); if (playing.get(s.id) !== n) return; n.buf = b; n.len = b.duration; if (!n.paused) startNode(n); hintNote(); }
   catch (e) { halt(s.id); toast('Dieser Ton lässt sich nicht abspielen.', null, true); }
 }
 function startNode(p) {
@@ -130,8 +130,10 @@ $('nowP').onclick = () => { buzz(8); pauseOrGo(); };
 $('nowS').onclick = () => { buzz(8); haltAll(); };
 
 /* ---- Benachrichtigungsleiste ----
-   Android zeigt die Steuerung nur für Audio-Elemente ab 5 Sekunden Länge.
-   Deshalb läuft neben den kurzen Tönen ein stiller Träger in Schleife mit. */
+   Zwei Wege, je nach Einstellung „Zusammen mit anderer Musik“:
+   an:  normale Benachrichtigung mit Knöpfen (Service Worker). Sie braucht eine Erlaubnis, lässt andere Musik aber laufen.
+   aus: Mediensteuerung des Systems. Android zeigt sie nur für Audio-Elemente ab 5 Sekunden, deshalb läuft ein stiller
+        Träger in Schleife mit. Der beansprucht den Ton für sich, Spotify und Co. pausieren dann. */
 let carrier = null;
 const MS = 'mediaSession' in navigator && 'MediaMetadata' in window;
 function silence() {
@@ -140,8 +142,31 @@ function silence() {
   for (let i = 0; i < n; i += 2) v.setInt16(44 + i * 2, 1, true);
   return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
 }
+const canNotify = 'Notification' in window && 'serviceWorker' in navigator;
+const noteOn = () => cfg.get('leiste', '1') === '1' && (!mixing() || (canNotify && Notification.permission === 'granted'));
+let noteT = 0, noteKey = '', noteJob = Promise.resolve();
+const sw = fn => { noteJob = noteJob.then(async () => { const r = await navigator.serviceWorker.getRegistration(); if (r) await fn(r); }).catch(() => {}); };
+const clearNotes = () => sw(async r => { for (const n of await r.getNotifications({ tag: 'tonfang-wiedergabe' })) n.close(); });
+function noteMix() {
+  const p = front();
+  if (!p) { clearTimeout(noteT); noteT = 0; if (noteKey) { noteKey = ''; clearNotes(); } return; }
+  // erst nach kurzer Zeit zeigen, damit sehr kurze Töne die Leiste nicht aufblitzen lassen
+  if (!noteT && !noteKey) { noteT = setTimeout(() => { noteT = 0; showMix(); }, 500); return; }
+  if (noteKey) showMix();
+}
+function showMix() {
+  const p = front(); if (!p || !mixing() || !noteOn()) return;
+  const on = [...playing.values()].some(q => !q.paused), title = playing.size > 1 ? `${p.s.name} + ${playing.size - 1} weitere` : p.s.name, key = on + title;
+  if (key === noteKey) return; noteKey = key;
+  sw(async r => {
+    if (noteKey !== key) return;
+    await r.showNotification(title, { tag: 'tonfang-wiedergabe', silent: true, body: on ? 'Wird abgespielt' : 'Pausiert', icon: 'icon-192.png', actions: [{ action: on ? 'pause' : 'weiter', title: on ? 'Pause' : 'Weiter' }, { action: 'stopp', title: 'Stopp' }] });
+  });
+}
 function note(ended) {
-  if (!MS || cfg.get('leiste', '1') !== '1') return;
+  if (!noteOn()) return;
+  if (mixing()) return noteMix();
+  if (!MS) return;
   const p = front(), s = p ? p.s : last; if (!s) return;
   if (!carrier) { if (!p) return; carrier = new Audio(silence()); carrier.loop = true; }
   const on = [...playing.values()].some(q => !q.paused), ms = navigator.mediaSession;
@@ -152,11 +177,40 @@ function note(ended) {
   try { ms.setPositionState({ duration: len, position: p ? clamp(posOf(p), 0, len) : 0, playbackRate: 1 }); } catch (e) {}
 }
 function noteOff() {
+  clearTimeout(noteT); noteT = 0; if (noteKey) { noteKey = ''; clearNotes(); }
   if (!MS || !carrier) return;
   carrier.pause(); carrier.removeAttribute('src'); carrier.load(); carrier = null; navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none';
 }
 if (MS) for (const [a, f] of [['play', () => playing.size ? resume() : last && toggle(last)], ['pause', pauseAll], ['stop', () => haltAll()]]) try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {}
-setSwitch('setNote', 'leiste', '1', on => on ? note() : noteOff());
+if (canNotify) {
+  navigator.serviceWorker.addEventListener('message', e => { const a = e.data && e.data.wiedergabe; if (a === 'pause') pauseAll(); if (a === 'weiter') resume(); if (a === 'stopp') haltAll(); });
+  clearNotes(); addEventListener('pagehide', () => { if (noteKey) { noteKey = ''; clearNotes(); } });
+}
+/* Erlaubnis nur auf Wunsch abfragen, nie beim Start */
+async function askNote() {
+  if (!canNotify) { toast('Dieser Browser kann keine Benachrichtigungen zeigen.', null, true); return false; }
+  const p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+  if (p !== 'granted') toast('Benachrichtigungen sind für Tonfang gesperrt. Erlaube sie in den Einstellungen deines Handys oder Browsers.', null, true);
+  return p === 'granted';
+}
+function drawNote() {
+  $('setMix').checked = mixing(); $('setNote').checked = noteOn();
+  $('noteInfo').textContent = mixing() ? 'Pause und Stopp als Benachrichtigung. Dafür braucht Tonfang deine Erlaubnis.' : 'Pause und Stopp in der Mediensteuerung deines Handys.';
+}
+$('setNote').onchange = async e => {
+  const on = e.target.checked; buzz(10); cfg.set('leiste', on ? '1' : '0');
+  if (on && mixing()) await askNote();
+  if (!on) noteOff(); else note();
+  drawNote();
+};
+$('setMix').onchange = e => { buzz(10); noteOff(); cfg.set('mischen', e.target.checked ? '1' : '0'); session(); drawNote(); note(); };
+drawNote();
+/* einmaliger Hinweis nach dem ersten Abspielen */
+function hintNote() {
+  if (!mixing() || !canNotify || Notification.permission !== 'default' || cfg.get('leiste', '1') !== '1' || cfg.get('hinweis-leiste', '0') === '1') return;
+  cfg.set('hinweis-leiste', '1');
+  toast('Pause und Stopp auch in der Benachrichtigungsleiste?', async () => { await askNote(); drawNote(); note(); }, false, 'Erlauben');
+}
 
 /* ---- Suche ---- */
 function setSearch(on) {

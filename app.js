@@ -12,7 +12,10 @@ const fmt = (s, total) => {
 };
 const cleanName = n => n.replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').trim() || 'Ton';
 const mp3File = (name, data) => new File([data], cleanName(name) + '.mp3', { type: 'audio/mpeg' });
-const audio = () => ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+const mixing = () => cfg.get('mischen', '1') === '1';
+// iPhone: „ambient“ mischt sich mit anderer Musik, „playback“ pausiert sie. Android mischt Web Audio von selbst
+const session = () => { try { if (navigator.audioSession) navigator.audioSession.type = mixing() ? 'ambient' : 'playback'; } catch (e) {} };
+const audio = () => { session(); return ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); };
 const decode = data => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, RATE).decodeAudioData(data);
 
 function resetNew() {
@@ -99,7 +102,7 @@ function encode() {
     const from = Math.floor(+$('a').value * RATE), to = Math.min(buf.length, Math.ceil(+$('b').value * RATE)), ch = [];
     for (let i = 0; i < Math.min(2, buf.numberOfChannels); i++) ch.push(buf.getChannelData(i).slice(from, to));
     const dur = ch[0].length / RATE;
-    busy(true); worker = new Worker('encoder.js?v=2.1.0');
+    busy(true); worker = new Worker('encoder.js?v=2.2.0');
     worker.onerror = () => { cancelEncode(); no(new Error('encoder')); };
     worker.onmessage = e => {
       if (e.data.progress !== undefined) { $('add').querySelector('.fill').style.transform = `scaleX(${e.data.progress})`; return; }

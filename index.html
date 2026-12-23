@@ -13,7 +13,7 @@
 (d=>{let t;try{t=localStorage.getItem('tonfang-design')}catch(e){}
 d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')})(document.documentElement)
 </script>
-<link rel="stylesheet" href="style.css?v=2.1.0">
+<link rel="stylesheet" href="style.css?v=2.2.0">
 </head>
 <body>
 <svg hidden><defs>
@@ -80,7 +80,8 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
     <label class="sw"><span>Dunkles Design</span><input type="checkbox" role="switch" id="setDark"><i></i></label>
     <label class="sw"><span>Vibration</span><input type="checkbox" role="switch" id="setHap"><i></i></label>
     <label class="sw"><span>Immer nur ein Ton gleichzeitig</span><input type="checkbox" role="switch" id="setSolo"><i></i></label>
-    <label class="sw"><span>In der Benachrichtigungsleiste steuern<small class="mut">Andere Musik pausiert dann beim Abspielen.</small></span><input type="checkbox" role="switch" id="setNote"><i></i></label>
+    <label class="sw"><span>Zusammen mit anderer Musik<small class="mut">Spotify und andere Apps laufen weiter, wenn du einen Ton abspielst.</small></span><input type="checkbox" role="switch" id="setMix"><i></i></label>
+    <label class="sw"><span>In der Benachrichtigungsleiste steuern<small class="mut" id="noteInfo"></small></span><input type="checkbox" role="switch" id="setNote"><i></i></label>
   </div>
   <div class="card rev"><h2>Soundboard teilen und sichern</h2>
     <p class="mut">Zum Verschicken nimmst du am besten einen Link. Deine Töne liegen sonst nur auf diesem Gerät, sichere sie deshalb ab und zu als Datei.</p>
@@ -93,7 +94,7 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
     <details><summary>So kommt der Ton hierher</summary><ol><li>Speichere dein Video in Snapchat auf dem Handy.</li><li>Tippe unten auf das Plus und wähle es aus. Ist Tonfang auf Android installiert, kannst du es auch über „Teilen“ an Tonfang schicken.</li><li>Ausschnitt einstellen, dann „Aufs Soundboard“.</li></ol></details>
   </div>
   <div class="card rev"><h2>Alles löschen</h2><p class="mut">Löscht alle Töne von diesem Gerät.</p><button class="hold" id="wipe"><i class="fill"></i><span class="lbl">Zum Löschen gedrückt halten</span></button></div>
-  <footer>Nutze und teile nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 2.1.0</footer>
+  <footer>Nutze und teile nur Töne, die dir gehören oder die du verwenden darfst. Tonfang gehört nicht zu Snapchat. MP3-Encoder: lamejs (LGPL). Version 2.2.0</footer>
 </section>
 </main>
 </div>
@@ -130,9 +131,9 @@ d.classList.add('js');d.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark
 
 <input type="file" id="bakFile" accept=".txt,.json,text/plain,application/json" hidden>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="ui.js?v=2.1.0"></script>
-<script src="app.js?v=2.1.0"></script>
-<script src="board.js?v=2.1.0"></script>
-<script src="link.js?v=2.1.0"></script>
+<script src="ui.js?v=2.2.0"></script>
+<script src="app.js?v=2.2.0"></script>
+<script src="board.js?v=2.2.0"></script>
+<script src="link.js?v=2.2.0"></script>
 </body>
 </html>

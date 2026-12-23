@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'tonfang-2.1.0';
+const CACHE = 'tonfang-2.2.0';
 const FILES = ['./', 'index.html', 'style.css', 'ui.js', 'app.js', 'board.js', 'link.js', 'encoder.js', 'lame.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -16,6 +16,16 @@ self.addEventListener('fetch', e => {
     if (r.ok) { const k = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(url.origin + url.pathname, k))); }
     return r;
   }).catch(async () => (await (await caches.open(CACHE)).match(url.origin + url.pathname)) || Response.error()));
+});
+// Knöpfe der Wiedergabe-Benachrichtigung an die App weitergeben
+self.addEventListener('notificationclick', e => {
+  if (e.notification.tag !== 'tonfang-wiedergabe') return;
+  e.waitUntil((async () => {
+    const all = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => c.url.startsWith(self.registration.scope));
+    if (e.action && all.length) return all.forEach(c => c.postMessage({ wiedergabe: e.action }));
+    e.notification.close();
+    if (!e.action) return all.length ? all[0].focus() : self.clients.openWindow('./');
+  })());
 });
 async function receive(req) {
   try {

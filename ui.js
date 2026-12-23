@@ -62,9 +62,9 @@ function shake(e) { e.classList.remove('shake'); void e.offsetWidth; e.classList
 
 /* Meldungen als Stapel, Antippen klappt ihn auf */
 let toasts = [], toastOpen = false;
-function toast(text, undo, err) {
+function toast(text, undo, err, act = 'Rückgängig') {
   const t = el('div', 'toast' + (err ? ' err' : '')); t.append(el('span', '', text));
-  if (undo) { const b = el('button', '', 'Rückgängig'); b.onclick = e => { e.stopPropagation(); drop(t); undo(); }; t.append(b); }
+  if (undo) { const b = el('button', '', act); b.onclick = e => { e.stopPropagation(); drop(t); undo(); }; t.append(b); }
   t.onclick = () => { if (toasts.length > 1) { toastOpen = !toastOpen; layToasts(); } else drop(t); };
   t.style.transform = 'translateY(-24px) scale(.94)'; t.style.opacity = 0;
   $('toasts').append(t); toasts.unshift(t); void t.offsetWidth; layToasts();
