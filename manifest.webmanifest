@@ -10,6 +10,6 @@
   ],
   "share_target": {
     "action": "./teilen", "method": "POST", "enctype": "multipart/form-data",
-    "params": { "files": [{ "name": "datei", "accept": ["video/*", "audio/*"] }] }
+    "params": { "files": [{ "name": "datei", "accept": ["video/*", "audio/*", "text/plain", ".txt"] }] }
   }
 }
